@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will you be my Valentine? 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  font-family: 'Nunito', sans-serif;
+  background: #1a0010;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sky {
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse at 20% 10%, #ff6fa0 0%, #d63069 35%, #8b1a4a 65%, #1a0010 100%);
+  animation: skyPulse 8s ease-in-out infinite alternate;
+}
+@keyframes skyPulse {
+  from { filter: hue-rotate(0deg) brightness(1); }
+  to   { filter: hue-rotate(20deg) brightness(1.15); }
+}
+
+.stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.star {
+  position: absolute; border-radius: 50%; background: #fff;
+  animation: twinkle ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.1; transform: scale(0.7); }
+  to   { opacity: 1;   transform: scale(1.3); }
+}
+
+.petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.petal {
+  position: absolute; bottom: -40px; opacity: 0;
+  animation: petalFloat linear infinite;
+}
+@keyframes petalFloat {
+  0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.85; }
+  50%  { transform: translateY(-50vh) rotate(180deg) translateX(30px); }
+  100% { transform: translateY(-108vh) rotate(360deg) translateX(-20px); opacity: 0; }
+}
+
+.music-btn {
+  position: fixed; top: 16px; right: 16px; z-index: 100;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(12px);
+  border: 2px solid rgba(255,255,255,0.35); border-radius: 50%;
+  width: 50px; height: 50px; font-size: 1.4rem;
+  cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.music-btn:hover { transform: scale(1.18); background: rgba(255,255,255,0.28); }
+
+.screen {
+  position: relative; z-index: 10; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px;
+}
+
+.card {
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(22px);
+  border: 2px solid rgba(255,255,255,0.38); border-radius: 36px;
+  padding: 44px 36px 40px; text-align: center;
+  max-width: 440px; width: 100%;
+  box-shadow: 0 32px 90px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.15) inset;
+  animation: popIn 0.75s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+@keyframes popIn {
+  from { opacity:0; transform: scale(0.5) translateY(60px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+@keyframes shake {
+  0%,100%{ transform:translateX(0) }
+  20%    { transform:translateX(-9px) }
+  40%    { transform:translateX(9px) }
+  60%    { transform:translateX(-5px) }
+  80%    { transform:translateX(5px) }
+}
+
+.name-banner {
+  display: inline-block;
+  background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.38);
+  border-radius: 999px; padding: 5px 18px;
+  font-size: 0.85rem; font-weight: 700;
+  color: rgba(255,255,255,0.9); margin-bottom: 16px; letter-spacing: 0.5px;
+}
+
+.question {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.5rem, 5.5vw, 2.1rem);
+  color: #fff; text-shadow: 0 3px 16px rgba(200,40,100,0.6);
+  line-height: 1.35; margin-bottom: 4px;
+}
+
+.bear-wrap { position: relative; display: inline-block; margin: 18px auto; }
+.bear {
+  font-size: 88px; display: block; line-height: 1;
+  animation: bearBounce 1.9s ease-in-out infinite;
+  filter: drop-shadow(0 10px 26px rgba(200,40,100,0.45));
+  user-select: none; cursor: default;
+}
+@keyframes bearBounce {
+  0%,100% { transform: translateY(0) rotate(-4deg) scale(1); }
+  50%      { transform: translateY(-14px) rotate(4deg) scale(1.06); }
+}
+.heart-ring {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 88px; height: 88px; border-radius: 50%;
+  border: 3px solid rgba(255,120,160,0.55);
+  animation: ringPulse 1.9s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ringPulse {
+  0%   { transform: translate(-50%,-50%) scale(0.85); opacity: 0.9; }
+  100% { transform: translate(-50%,-50%) scale(2.4);  opacity: 0; }
+}
+
+.mood {
+  font-size: 0.88rem; font-weight: 700; color: rgba(255,210,225,0.9);
+  letter-spacing: 0.4px; margin-bottom: 22px; min-height: 20px;
+}
+
+.btn-row {
+  position: relative; display: flex;
+  align-items: center; justify-content: center;
+  gap: 16px; min-height: 84px;
+}
+
+.btn-yes {
+  background: linear-gradient(140deg, #27ae60, #1a8a47);
+  color: #fff; font-family: 'Nunito', sans-serif;
+  font-size: 2rem; font-weight: 900;
+  border: none; border-radius: 20px;
+  padding: 18px 50px; cursor: pointer;
+  box-shadow: 0 8px 30px rgba(39,174,96,0.55), 0 -3px 0 rgba(0,0,0,0.2) inset;
+  transition: transform 0.15s, box-shadow 0.15s, font-size 0.3s, padding 0.3s;
+  flex-shrink: 0;
+}
+.btn-yes:hover { transform: translateY(-4px) scale(1.07); box-shadow: 0 18px 40px rgba(39,174,96,0.65); }
+.btn-yes:active { transform: scale(0.96); }
+
+.btn-no {
+  background: linear-gradient(140deg, #c0392b, #922b21);
+  color: #fff; font-family: 'Nunito', sans-serif;
+  font-weight: 800; border: none; border-radius: 14px;
+  padding: 11px 22px; cursor: pointer;
+  box-shadow: 0 5px 20px rgba(150,30,30,0.5);
+  font-size: 1rem; white-space: nowrap;
+  position: absolute; right: 0;
+  transition: font-size 0.2s, padding 0.2s, opacity 0.3s, transform 0.3s;
+}
+
+.no-count {
+  font-size: 0.78rem; font-weight: 700; color: rgba(255,255,255,0.5);
+  margin-top: 10px; min-height: 18px; letter-spacing: 0.3px;
+}
+
+/* Countdown */
+.cd-strip {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 18px; padding: 10px 16px; margin-top: 14px;
+  display: flex; gap: 14px; justify-content: center;
+}
+.cd-block { text-align: center; }
+.cd-num   { font-size: 1.55rem; font-weight: 900; color: #fff; line-height: 1; }
+.cd-lbl   { font-size: 0.6rem; font-weight: 700; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* YES SCREEN */
+#yesScreen { display: none; flex-direction: column; align-items: center; gap: 14px; }
+#yesScreen.show { display: flex; }
+.yes-emoji { font-size: 78px; animation: spinPop 0.7s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+@keyframes spinPop {
+  from { transform: rotate(-45deg) scale(0); opacity:0; }
+  to   { transform: rotate(0) scale(1);      opacity:1; }
+}
+.yes-title {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.6rem,6vw,2.3rem); color: #fff;
+  text-shadow: 0 3px 18px rgba(200,40,100,0.65); line-height: 1.3;
+}
+.yes-sub { font-size: 1rem; font-weight: 700; color: rgba(255,210,225,0.9); }
+
+/* Polaroids - emoji */
+.mem-title { font-size: 0.75rem; font-weight: 800; color: rgba(255,255,255,0.55); letter-spacing: 1.2px; text-transform: uppercase; margin: 14px 0 10px; }
+.polaroids { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.polaroid {
+  background: #fff; border-radius: 4px;
+  padding: 8px 8px 26px; width: 84px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+  transform: rotate(var(--rot));
+  animation: polaDrop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  cursor: pointer; transition: transform 0.25s;
+}
+.polaroid:hover { transform: rotate(0deg) scale(1.12) !important; z-index: 5; }
+@keyframes polaDrop {
+  from { opacity:0; transform: rotate(var(--rot)) translateY(-30px) scale(0.8); }
+  to   { opacity:1; transform: rotate(var(--rot)); }
+}
+.polaroid .pic { font-size: 2.1rem; line-height: 1.1; text-align: center; }
+.polaroid .cap { font-family: 'Nunito',sans-serif; font-size: 7.5px; color: #999; text-align: center; line-height: 1.3; margin-top: 3px; }
+
+/* Real photo gallery */
+.gallery-title {
+  font-size: 0.75rem; font-weight: 800; color: rgba(255,255,255,0.55);
+  letter-spacing: 1.2px; text-transform: uppercase; margin: 28px 0 14px;
+  display: flex; align-items: center; gap: 8px; justify-content: center;
+}
+.gallery-title::before, .gallery-title::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.18);
+}
+.gallery {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;
+}
+.photo-card {
+  background: #fff; border-radius: 6px;
+  padding: 7px 7px 30px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.45);
+  transform: rotate(var(--rot));
+  animation: polaDrop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.photo-card:hover {
+  transform: rotate(0deg) scale(1.04) translateY(-4px) !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6); z-index: 10;
+}
+.photo-card img {
+  width: 100%; aspect-ratio: 1/1; object-fit: cover;
+  border-radius: 3px; display: block;
+}
+.photo-card video {
+  width: 100%; aspect-ratio: 1/1; object-fit: cover;
+  border-radius: 3px; display: block;
+}
+.photo-card .photo-cap {
+  font-family: 'Nunito', sans-serif;
+  font-size: 9px; color: #888; text-align: center;
+  line-height: 1.4; margin-top: 5px; padding: 0 2px;
+}
+.photo-card .play-badge {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(0,0,0,0.55); color: #fff;
+  border-radius: 50%; width: 26px; height: 26px;
+  font-size: 11px; display: flex; align-items: center; justify-content: center;
+}
+
+/* Confetti & Fireworks */
+.confetti-piece {
+  position: fixed; top: -20px; z-index: 999;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(800deg); opacity:0; }
+}
+.fw { position: fixed; pointer-events: none; z-index: 998; }
+.fw-dot {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  animation: fwExplode ease-out forwards;
+}
+@keyframes fwExplode {
+  from { transform: translate(0,0) scale(1); opacity:1; }
+  to   { transform: translate(var(--dx),var(--dy)) scale(0); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="petals" id="petals"></div>
+
+<button class="music-btn" id="musicBtn" title="Toggle music">🎵</button>
+
+<div class="screen">
+<div class="card" id="card">
+
+  <!-- QUESTION -->
+  <div id="questionScreen">
+    <div class="name-banner" id="nameBanner">💌 Hey you</div>
+    <div class="question">Will you be my<br>Valentine? 💕</div>
+
+    <div class="bear-wrap">
+      <div class="heart-ring"></div>
+      <span class="bear" id="bear">🐻</span>
+    </div>
+
+    <div class="mood" id="mood">Waiting for your answer... 🥺</div>
+
+    <div class="btn-row" id="btnRow">
+      <button class="btn-yes" id="yesBtn" onclick="sayYes()">Yes</button>
+      <button class="btn-no"  id="noBtn"  onclick="noClicked()">No</button>
+    </div>
+    <div class="no-count" id="noCount"></div>
+
+    <div class="cd-strip">
+      <div class="cd-block"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">Days</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Hrs</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Min</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Sec</div></div>
+    </div>
+  </div>
+
+  <!-- YES -->
+  <div id="yesScreen">
+    <div class="yes-emoji">🥳</div>
+    <div class="yes-title">Yay!! You said yes!! 💖</div>
+    <div class="yes-sub">You just made me the happiest person ever 🥹✨</div>
+    <div class="mem-title">✨ Little things</div>
+    <div class="polaroids" id="polaroids"></div>
+
+    <div class="gallery-title">💕 Us, always</div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+</div>
+</div>
+
+<audio id="bgm" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+<script>
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 130; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 3 + 1;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*5}s`;
+  starsEl.appendChild(s);
+}
+
+// Petals
+const petalsEl = document.getElementById('petals');
+const petalList = ['🌸','💕','❤️','🌹','💖','✨','💝','🦋','🌺'];
+for (let i = 0; i < 24; i++) {
+  const p = document.createElement('span');
+  p.className = 'petal';
+  p.textContent = petalList[Math.floor(Math.random() * petalList.length)];
+  p.style.cssText = `left:${Math.random()*100}%;font-size:${Math.random()*1.2+0.7}rem;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*14}s`;
+  petalsEl.appendChild(p);
+}
+
+// Countdown to Feb 14
+function updateCD() {
+  const now  = new Date();
+  const yr   = (now.getMonth() > 1) ? now.getFullYear()+1 : now.getFullYear();
+  const val  = new Date(yr, 1, 14);
+  const diff = Math.max(0, val - now);
+  document.getElementById('cd-d').textContent = Math.floor(diff/86400000);
+  document.getElementById('cd-h').textContent = Math.floor((diff%86400000)/3600000);
+  document.getElementById('cd-m').textContent = Math.floor((diff%3600000)/60000);
+  document.getElementById('cd-s').textContent = Math.floor((diff%60000)/1000);
+}
+updateCD(); setInterval(updateCD, 1000);
+
+// Custom name via ?to=Name in URL
+const pname = new URLSearchParams(location.search).get('to');
+if (pname) document.getElementById('nameBanner').textContent = '💌 Hey ' + pname;
+
+// Music
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('musicBtn');
+let playing = false;
+musicBtn.onclick = () => {
+  playing = !playing;
+  playing ? bgm.play().catch(()=>{}) : bgm.pause();
+  musicBtn.textContent = playing ? '🔊' : '🎵';
+};
+
+// No logic
+const noMessages = [
+  'No 😐','Pookie please 🥺','Come onnnnn 😢',
+  'I will cry 😭','Last chance 🥹','Are you sure?? 💔',
+  'Pretty please!! 🙏','Don\'t do this 😩','Reconsider!! 💕',
+  'I\'m begging u 😭💔','This isn\'t funny 😤','Fine... 😤 →',
+];
+const bearFaces = ['🐻','🙀','😿','🥺','😢','😭','😩','🫣','🙈','🤡','💀','🏃'];
+const moodMsgs  = [
+  'Waiting for your answer... 🥺',
+  'Hmm... really? 🥺',
+  'The bear is watching you 👀',
+  'He\'s starting to cry 😢',
+  'You\'re breaking both our hearts 💔',
+  'Okay we\'re both crying now 😭',
+  'This is not okay 😩',
+  'I can\'t even look 🫣',
+  'The bear can\'t either 🙈',
+  'I\'m totally fine. 🤡',
+  'Not fine. 💀',
+  'Running from rejection 🏃',
+];
+
+let noCount = 0;
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const bearEl = document.getElementById('bear');
+const moodEl = document.getElementById('mood');
+const noCountEl = document.getElementById('noCount');
+const btnRow = document.getElementById('btnRow');
+const card   = document.getElementById('card');
+
+function noClicked() {
+  noCount++;
+  const idx = Math.min(noCount, noMessages.length - 1);
+  noBtn.textContent  = noMessages[idx];
+  bearEl.textContent = bearFaces[idx];
+  moodEl.textContent = moodMsgs[idx];
+
+  // Yes grows
+  const yesScale = Math.min(2.5, 1 + noCount * 0.18);
+  yesBtn.style.fontSize = (2 * Math.min(yesScale, 1.9)) + 'rem';
+
+  // No shrinks + fades
+  const noScale = Math.max(0.42, 1 - noCount * 0.07);
+  noBtn.style.fontSize = noScale + 'rem';
+  noBtn.style.padding  = `${11*noScale}px ${22*noScale}px`;
+  noBtn.style.opacity  = Math.max(0.35, 1 - noCount*0.055);
+
+  // Teleport No within the card
+  const maxX = (btnRow.offsetWidth/2) - 55;
+  const nx = (Math.random()*2-1) * maxX;
+  const ny = (Math.random()*2-1) * 30;
+  noBtn.style.transform = `translate(${nx}px,${ny}px)`;
+
+  if (noCount >= 3) noCountEl.textContent = `You've tried to say no ${noCount} times 😂`;
+
+  // Shake card
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = 'shake 0.4s ease';
+}
+
+// Yes
+function sayYes() {
+  document.getElementById('questionScreen').style.display = 'none';
+  document.getElementById('yesScreen').classList.add('show');
+  buildPolaroids();
+  buildGallery();
+  launchConfetti();
+  launchFireworks();
+  if (!playing) { bgm.play().catch(()=>{}); playing = true; musicBtn.textContent = '🔊'; }
+}
+
+// Emoji polaroids
+const memories = [
+  { pic:'💍', cap:'The day I proposed 🌹' },
+  { pic:'🪔', cap:'Our first Durga Puja' },
+  { pic:'🖤', cap:'Best frame ever' },
+  { pic:'🤝', cap:'Our first meet' },
+  { pic:'🛵', cap:'That happy ride' },
+  { pic:'😄', cap:'Her happiest moment' },
+];
+const rots = ['-4deg','3deg','-2deg','5deg','-3.5deg','2.5deg'];
+function buildPolaroids() {
+  const c = document.getElementById('polaroids');
+  memories.forEach((m,i) => {
+    const el = document.createElement('div');
+    el.className = 'polaroid';
+    el.style.cssText = `--rot:${rots[i]};animation-delay:${i*0.1+0.15}s`;
+    el.innerHTML = `<div class="pic">${m.pic}</div><div class="cap">${m.cap}</div>`;
+    c.appendChild(el);
+  });
+}
+
+// Real photo & video gallery
+const galleryItems = [
+  { file:'IMG-20260209-WA0054.jpg',    type:'img',   cap:'The day I proposed 💍🌹',     rot:'-2deg' },
+  { file:'IMG-20250930-WA0048.jpg',    type:'img',   cap:'Our first Durga Puja 🪔',      rot:'2.5deg' },
+  { file:'IMG-20250930-WA0065.jpg',    type:'img',   cap:'Best frame we ever took 🖤',   rot:'-3deg' },
+  { file:'IMG_20241111_201407149.jpg', type:'img',   cap:'Our very first meet 🤝',       rot:'3.5deg' },
+  { file:'VID-20260112-WA0015.mp4',    type:'video', cap:'That happy ride 🛵💨',          rot:'-1.5deg' },
+  { file:'VID-20251229-WA0043.mp4',    type:'video', cap:'Her happiest moment 😄✨',      rot:'2deg' },
+];
+const galleryRots = ['-2deg','2.5deg','-3deg','3.5deg','-1.5deg','2deg'];
+
+function buildGallery() {
+  const g = document.getElementById('gallery');
+  galleryItems.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.style.cssText = `--rot:${item.rot};animation-delay:${i*0.12+0.3}s`;
+
+    let media = '';
+    if (item.type === 'img') {
+      media = `<img src="${item.file}" alt="${item.cap}" loading="lazy">`;
+    } else {
+      media = `<video src="${item.file}" playsinline loop muted></video>
+               <div class="play-badge">▶</div>`;
+    }
+
+    card.innerHTML = `${media}<div class="photo-cap">${item.cap}</div>`;
+
+    // Tap video to toggle play/pause
+    if (item.type === 'video') {
+      card.addEventListener('click', () => {
+        const v = card.querySelector('video');
+        const badge = card.querySelector('.play-badge');
+        if (v.paused) { v.play(); badge.textContent = '⏸'; }
+        else          { v.pause(); badge.textContent = '▶'; }
+      });
+    }
+
+    g.appendChild(card);
+  });
+}
+
+// Confetti
+const CC = ['#ff6b9d','#ff3c78','#ffb347','#fff352','#6bcfff','#b6ff6b','#ff6bff','#fff'];
+function launchConfetti() {
+  for (let i = 0; i < 160; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random()*100+'vw';
+      el.style.background = CC[Math.floor(Math.random()*CC.length)];
+      el.style.width  = (Math.random()*10+5)+'px';
+      el.style.height = (Math.random()*10+5)+'px';
+      el.style.borderRadius = Math.random()>0.5?'50%':'2px';
+      const dur = (Math.random()*2.2+1.8)+'s';
+      el.style.animation = `confettiFall ${dur} linear forwards`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), parseFloat(dur)*1000+300);
+    }, i*22);
+  }
+}
+
+// Fireworks
+const FC = ['#ff6b9d','#ffd700','#6bcfff','#a8ff6b','#ff6bff','#fff','#ff8c42'];
+function launchFireworks() {
+  for (let f = 0; f < 9; f++) {
+    setTimeout(() => {
+      const x = Math.random()*85+5, y = Math.random()*55+5;
+      const fw = document.createElement('div');
+      fw.className = 'fw';
+      fw.style.cssText = `left:${x}vw;top:${y}vh`;
+      document.body.appendChild(fw);
+      for (let d = 0; d < 22; d++) {
+        const dot = document.createElement('div');
+        dot.className = 'fw-dot';
+        const ang  = (d/22)*360;
+        const dist = Math.random()*90+45;
+        dot.style.cssText = `background:${FC[Math.floor(Math.random()*FC.length)]};
+          --dx:${Math.cos(ang*Math.PI/180)*dist}px;
+          --dy:${Math.sin(ang*Math.PI/180)*dist}px;
+          animation-duration:${Math.random()*0.5+0.6}s;
+          animation-delay:${Math.random()*0.15}s`;
+        fw.appendChild(dot);
+      }
+      setTimeout(()=>fw.remove(), 1600);
+    }, f*320);
+  }
+}
+</script>
+</body>
+</html>
