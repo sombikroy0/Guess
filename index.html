@@ -51,16 +51,7 @@ body {
   100% { transform: translateY(-108vh) rotate(360deg) translateX(-20px); opacity: 0; }
 }
 
-.music-btn {
-  position: fixed; top: 16px; right: 16px; z-index: 100;
-  background: rgba(255,255,255,0.18); backdrop-filter: blur(12px);
-  border: 2px solid rgba(255,255,255,0.35); border-radius: 50%;
-  width: 50px; height: 50px; font-size: 1.4rem;
-  cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center;
-  transition: transform 0.2s, background 0.2s;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-}
-.music-btn:hover { transform: scale(1.18); background: rgba(255,255,255,0.28); }
+
 
 .screen {
   position: relative; z-index: 10; width: 100%;
@@ -167,15 +158,19 @@ body {
   margin-top: 10px; min-height: 18px; letter-spacing: 0.3px;
 }
 
-/* Countdown */
+/* Anniversary counter */
 .cd-strip {
   background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
-  border-radius: 18px; padding: 10px 16px; margin-top: 14px;
-  display: flex; gap: 14px; justify-content: center;
+  border-radius: 18px; padding: 12px 16px; margin-top: 14px;
 }
-.cd-block { text-align: center; }
-.cd-num   { font-size: 1.55rem; font-weight: 900; color: #fff; line-height: 1; }
-.cd-lbl   { font-size: 0.6rem; font-weight: 700; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; }
+.cd-label-top {
+  font-size: 0.7rem; font-weight: 800; color: rgba(255,200,220,0.85);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+}
+.cd-blocks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.cd-block { text-align: center; min-width: 36px; }
+.cd-num   { font-size: 1.25rem; font-weight: 900; color: #fff; line-height: 1; }
+.cd-lbl   { font-size: 0.52rem; font-weight: 700; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; }
 
 /* YES SCREEN */
 #yesScreen { display: none; flex-direction: column; align-items: center; gap: 14px; }
@@ -282,7 +277,7 @@ body {
 <div class="stars" id="stars"></div>
 <div class="petals" id="petals"></div>
 
-<button class="music-btn" id="musicBtn" title="Toggle music">🎵</button>
+
 
 <div class="screen">
 <div class="card" id="card">
@@ -306,10 +301,15 @@ body {
     <div class="no-count" id="noCount"></div>
 
     <div class="cd-strip">
-      <div class="cd-block"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">Days</div></div>
-      <div class="cd-block"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Hrs</div></div>
-      <div class="cd-block"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Min</div></div>
-      <div class="cd-block"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Sec</div></div>
+      <div class="cd-label-top">❤️ Together since 23 Nov 2024</div>
+      <div class="cd-blocks">
+        <div class="cd-block"><div class="cd-num" id="cd-y">0</div><div class="cd-lbl">Year</div></div>
+        <div class="cd-block"><div class="cd-num" id="cd-mo">0</div><div class="cd-lbl">Months</div></div>
+        <div class="cd-block"><div class="cd-num" id="cd-d">0</div><div class="cd-lbl">Days</div></div>
+        <div class="cd-block"><div class="cd-num" id="cd-h">0</div><div class="cd-lbl">Hrs</div></div>
+        <div class="cd-block"><div class="cd-num" id="cd-m">0</div><div class="cd-lbl">Min</div></div>
+        <div class="cd-block"><div class="cd-num" id="cd-s">0</div><div class="cd-lbl">Sec</div></div>
+      </div>
     </div>
   </div>
 
@@ -328,7 +328,7 @@ body {
 </div>
 </div>
 
-<audio id="bgm" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
 
 <script>
 // Stars
@@ -352,16 +352,33 @@ for (let i = 0; i < 24; i++) {
   petalsEl.appendChild(p);
 }
 
-// Countdown to Feb 14
+// Anniversary count-up from Nov 23, 2024
 function updateCD() {
-  const now  = new Date();
-  const yr   = (now.getMonth() > 1) ? now.getFullYear()+1 : now.getFullYear();
-  const val  = new Date(yr, 1, 14);
-  const diff = Math.max(0, val - now);
-  document.getElementById('cd-d').textContent = Math.floor(diff/86400000);
-  document.getElementById('cd-h').textContent = Math.floor((diff%86400000)/3600000);
-  document.getElementById('cd-m').textContent = Math.floor((diff%3600000)/60000);
-  document.getElementById('cd-s').textContent = Math.floor((diff%60000)/1000);
+  const start = new Date('2024-11-23T00:00:00');
+  const now   = new Date();
+
+  let years  = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth()    - start.getMonth();
+  let days   = now.getDate()     - start.getDate();
+
+  if (days < 0) {
+    months--;
+    const prev = new Date(now.getFullYear(), now.getMonth(), 0);
+    days += prev.getDate();
+  }
+  if (months < 0) { years--; months += 12; }
+
+  const diff = Math.max(0, now - start);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+
+  document.getElementById('cd-y').textContent = years;
+  document.getElementById('cd-mo').textContent = months;
+  document.getElementById('cd-d').textContent = days;
+  document.getElementById('cd-h').textContent = h;
+  document.getElementById('cd-m').textContent = m;
+  document.getElementById('cd-s').textContent = s;
 }
 updateCD(); setInterval(updateCD, 1000);
 
@@ -369,15 +386,7 @@ updateCD(); setInterval(updateCD, 1000);
 const pname = new URLSearchParams(location.search).get('to');
 if (pname) document.getElementById('nameBanner').textContent = '💌 Hey ' + pname;
 
-// Music
-const bgm = document.getElementById('bgm');
-const musicBtn = document.getElementById('musicBtn');
-let playing = false;
-musicBtn.onclick = () => {
-  playing = !playing;
-  playing ? bgm.play().catch(()=>{}) : bgm.pause();
-  musicBtn.textContent = playing ? '🔊' : '🎵';
-};
+
 
 // No logic
 const noMessages = [
@@ -450,7 +459,6 @@ function sayYes() {
   buildGallery();
   launchConfetti();
   launchFireworks();
-  if (!playing) { bgm.play().catch(()=>{}); playing = true; musicBtn.textContent = '🔊'; }
 }
 
 // Emoji polaroids
@@ -476,13 +484,12 @@ function buildPolaroids() {
 
 // Real photo & video gallery
 const galleryItems = [
-  { file:'IMG-20260209-WA0054.jpg',    type:'img',   cap:'The day I proposed 💍🌹',     rot:'-2deg' },
-  { file:'IMG-20250930-WA0048.jpg',    type:'img',   cap:'Our first Durga Puja 🪔',      rot:'2.5deg' },
-  { file:'IMG-20250930-WA0063.jpg',    type:'img',   cap:'Best frame we ever took 🖤',   rot:'-3deg' },
-  { file:'IMG_20241111_201407149.jpg', type:'img',   cap:'Our very first meet 🤝',       rot:'3.5deg' },
-  { file:'VID-20260112-WA0015~3.mp4',    type:'video', cap:'That happy ride 🛵💨',          rot:'-1.5deg' },
-  { file:'VID-20251229-WA0043.mp4',    type:'video', cap:'Her happiest moment 😄✨',      rot:'2deg' },
-];
+ { file:'IMG-20260209-WA0054.jpg',    type:'img',   cap:'The day I proposed 💍🌹',     rot:'-2deg' }, 
+ { file:'IMG-20250930-WA0048.jpg',    type:'img',   cap:'Our first Durga Puja 🪔',      rot:'2.5deg' }, 
+ { file:'IMG-20250930-WA0063.jpg',    type:'img',   cap:'Best frame we ever took 🖤',   rot:'-3deg' }, 
+ { file:'IMG_20241111_201407149.jpg', type:'img',   cap:'Our very first meet 🤝',       rot:'3.5deg' }, 
+ { file:'VID-20260112-WA0015~3.mp4',    type:'video', cap:'That happy ride 🛵💨',          rot:'-1.5deg' }, 
+ { file:'VID-20251229-WA0043.mp4',    type:'video', cap:'Her happiest moment 😄✨',      rot:'2deg' }, ];
 const galleryRots = ['-2deg','2.5deg','-3deg','3.5deg','-1.5deg','2deg'];
 
 function buildGallery() {
@@ -496,7 +503,7 @@ function buildGallery() {
     if (item.type === 'img') {
       media = `<img src="${item.file}" alt="${item.cap}" loading="lazy">`;
     } else {
-      media = `<video src="${item.file}" playsinline loop muted></video>
+      media = `<video src="${item.file}" playsinline loop></video>
                <div class="play-badge">▶</div>`;
     }
 
